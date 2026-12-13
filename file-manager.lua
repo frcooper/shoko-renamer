@@ -1,5 +1,5 @@
 function filemanager_current_version()
-  return "v0.2.4"
+  return "v0.2.5"
 end
 
 function sanitize_filename(str)
@@ -234,7 +234,7 @@ local namelist = ""
 
 if is_single_file_complete_movie() then
   namelist = {
-    animename:truncate(maxnamelen),
+    animename:truncate(maxnamelen + 1, "."),
     movie_info,
     langtag,
     centag,
@@ -250,7 +250,7 @@ if is_single_file_complete_movie() then
 else
   namelist = {
     episodenumber,
-    episodename:truncate(maxnamelen),
+    episodename:truncate(maxnamelen + 1, "."),
     ep_info,
     langtag,
     centag,
