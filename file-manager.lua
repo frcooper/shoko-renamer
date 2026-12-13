@@ -1,5 +1,5 @@
 function filemanager_current_version()
-  return "v0.2.3"
+  return "v0.2.4"
 end
 
 function sanitize_filename(str)
@@ -120,11 +120,12 @@ if should_treat_as_episode() then
       epprefix = "X"
     end
   end
-  -- Avoid double type prefixes: only c/s/t/x are valid. If episode_numbers already
-  -- starts with one of these (case-insensitive), don't prepend epprefix again.
+  -- episode_numbers() already prefixes each number by type (S, C, T, P, O).
+  -- Only c/s/t/x are valid here, so map Parody (P) and Other (O) to X in place
+  -- rather than prepending a second prefix (which produced "XP1"/"XO1").
   local epnum_raw = episode_numbers(epnumpadding)
-  if epnum_raw:match("^[cCsStTxX]%d") then
-    episodenumber = epnum_raw .. fileversion
+  if epnum_raw:match("^[cCsStTxXpPoO]%d") then
+    episodenumber = epnum_raw:gsub("%f[%w][pPoO](%d)", "X%1") .. fileversion
   else
     episodenumber = epprefix .. epnum_raw .. fileversion
   end
@@ -219,7 +220,12 @@ end
 local group = ""
 if file.anidb then
   if file.anidb.releasegroup then
-    group = "[" .. (file.anidb.releasegroup.shortname or file.anidb.releasegroup.name) .. "]"
+    local rg = file.anidb.releasegroup
+    -- "" is truthy in Lua, so fall back to the full name when shortname is empty
+    local rgname = (rg.shortname ~= nil and rg.shortname ~= "") and rg.shortname or rg.name
+    if rgname ~= nil and rgname ~= "" then
+      group = "[" .. rgname .. "]"
+    end
   end
 end
 
